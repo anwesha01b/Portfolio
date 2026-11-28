@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import uses from '../data/uses.json';
+const groups = uses.groups || [];
+---
+<Layout title="Uses" description={uses.intro}>
+  <div class="page-hero">
+    <h1>Uses</h1>
+    <p>{uses.intro}</p>
+  </div>
+  {groups.map((g) => (
+    <section class="rv">
+      <h2 class="group-title">{g.title}</h2>
+      <ul class="uses-list">
+        {(g.items || []).map((it, i) => (
+          <li>
+            <span class="ico">{g.style === 'numbered' ? i + 1 : <Icon name={it.kind || 'link'} />}</span>
+            {it.url ? <a href={it.url} target="_blank" rel="noopener">{it.name} ↗</a> : <span>{it.name}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  {groups.length === 0 && <div class="empty">Nothing here yet. Add items from the admin panel → Uses.</div>}
+</Layout>

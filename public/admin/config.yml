@@ -1,0 +1,249 @@
+# Admin panel settings (Decap CMS).
+# Locally: `npm run dev` then open http://localhost:4321/admin/
+# When you pick a host, only the `backend` block below needs changing.
+
+backend:
+  name: git-gateway
+  branch: main
+
+local_backend: true
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+site_url: http://localhost:4321
+display_url: http://localhost:4321
+logo_url: /images/profile.png
+
+collections:
+  - name: settings
+    label: Site Settings
+    files:
+      - name: site
+        label: My Details
+        file: src/data/site.json
+        fields:
+          - { name: name, label: Full name, widget: string }
+          - { name: shortName, label: "Logo text next to your picture (a red dot is added after it)", widget: string }
+          - { name: role, label: "Role / title line", widget: string }
+          - { name: location, label: "Location (e.g. City, State)", widget: string }
+          - { name: timezone, label: "Time zone for clocks & greeting (e.g. Asia/Kolkata, Europe/London, UTC)", widget: string }
+          - { name: timezoneLabel, label: "Time zone label (e.g. IST)", widget: string }
+          - { name: building, label: "Currently building (small pill above your name)", widget: string, required: false }
+          - { name: bio, label: Short intro, widget: text, hint: "Use {{TypeScript}} to show a tool as a chip with its logo, **bold** for emphasis, [text](https://link) for links." }
+          - { name: profileImage, label: Profile picture, widget: image }
+          - { name: resume, label: Resume (PDF), widget: file, required: false }
+          - { name: email, label: Email, widget: string, required: false }
+          - { name: bookCallUrl, label: "Booking link for 'Book a 20-min call' (e.g. Cal.com / Calendly). Leave empty to show 'Send me a message' instead", widget: string, required: false }
+          - name: socials
+            label: Social links
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: "Name (GitHub, LinkedIn, X, Instagram, YouTube…)", widget: string }
+              - { name: url, label: URL, widget: string }
+              - { name: handle, label: "Handle shown in contact list (e.g. @username)", widget: string, required: false }
+          - { name: about, label: About me, widget: text, hint: "Leave a blank line between paragraphs. Same formatting as the intro." }
+          - { name: nowDate, label: "/now — last updated (e.g. Nov 2026)", widget: string, required: false }
+          - { name: now, label: "/now — what you're doing now", widget: list, field: { name: item, label: Item, widget: string }, required: false }
+          - name: stats
+            label: Stats row
+            widget: list
+            required: false
+            summary: "{{fields.value}} {{fields.label}}"
+            fields:
+              - { name: value, label: "Big number (e.g. 15, 40k+)", widget: string }
+              - { name: label, label: Label, widget: string }
+          - { name: studioTitle, label: "Services section — title (e.g. Studio, Services)", widget: string }
+          - { name: studioIntro, label: "Services section — intro", widget: text, required: false }
+          - { name: studioLink, label: "Services section — link (optional)", widget: string, required: false }
+          - { name: studioLinkLabel, label: "Services section — link text", widget: string, required: false }
+          - name: services
+            label: "Services (leave empty to hide the section)"
+            widget: list
+            required: false
+            summary: "{{fields.icon}} {{fields.title}}"
+            fields:
+              - { name: icon, label: "Icon (one emoji or symbol, e.g. ⚡ ✦ ▶)", widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: One line, widget: string }
+          - { name: githubUsername, label: "GitHub username (Commits graph — GitHub tab; leave empty to hide)", widget: string, required: false }
+          - { name: leetcodeUsername, label: "LeetCode username (Commits graph — LeetCode tab; leave empty to hide)", widget: string, required: false }
+          - { name: contactTitle, label: "Say hi box — heading", widget: string }
+          - { name: contactText, label: "Say hi box — text", widget: text }
+          - { name: contactPageText, label: "Contact page — text under the title", widget: text }
+          - { name: web3formsKey, label: "Web3Forms access key (free at web3forms.com — turns on the contact form)", widget: string, required: false }
+
+      - name: journey
+        label: Journey
+        file: src/data/journey.json
+        fields:
+          - { name: intro, label: Intro line, widget: text }
+          - name: years
+            label: Years
+            widget: list
+            summary: "{{fields.year}}"
+            fields:
+              - { name: year, label: Year, widget: string }
+              - name: items
+                label: What happened
+                widget: list
+                summary: "{{fields.date}} — {{fields.text}}"
+                fields:
+                  - { name: date, label: "Date (e.g. Mar 2025)", widget: string, required: false }
+                  - { name: text, label: "Text (**bold** works)", widget: string }
+
+      - name: certificates
+        label: Certificates
+        file: src/data/certificates.json
+        fields:
+          - { name: intro, label: Intro line, widget: string }
+          - name: items
+            label: Certificates
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: issuer, label: Issued by, widget: string, required: false }
+              - { name: date, label: "Date (e.g. Mar 2025)", widget: string, required: false }
+              - { name: url, label: "Link to certificate (URL or upload)", widget: file, required: false }
+
+      - name: uses
+        label: Uses (gear & apps)
+        file: src/data/uses.json
+        fields:
+          - { name: intro, label: Intro line, widget: string }
+          - name: groups
+            label: Groups
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { name: title, label: "Group title (e.g. Devices, Software, Web Extensions)", widget: string }
+              - { name: style, label: "Style", widget: select, options: [{ label: "Icons", value: icons }, { label: "Numbered", value: numbered }], default: icons }
+              - name: items
+                label: Items
+                widget: list
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: kind, label: "Icon (for Icons style)", widget: select, required: false, options: [laptop, monitor, keyboard, mouse, headphones, phone, tablet, camera, link] }
+                  - { name: url, label: Link, widget: string, required: false }
+
+      - name: books
+        label: Bookshelf
+        file: src/data/books.json
+        fields:
+          - { name: note, label: "Handwritten note beside the shelf (leave empty to hide)", widget: string, required: false }
+          - name: books
+            label: Books
+            label_singular: book
+            hint: "Shown left to right; drag to reorder. Leave empty to hide the section."
+            widget: list
+            required: false
+            summary: "{{fields.title}} — {{fields.author}}"
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: author, label: Author, widget: string, required: false }
+              - { name: spine, label: "Spine image (tall thin picture of the book's side). Optional — without it a spine is drawn from the colours below", widget: image, required: false }
+              - { name: cover, label: "Front cover image (shown when the book is clicked open)", widget: image, required: false }
+              - { name: spineColor, label: "Spine colour (when no spine image)", widget: color, required: false, default: "#2f1828" }
+              - { name: textColor, label: "Spine text colour (when no spine image)", widget: color, required: false, default: "#ffffff" }
+              - { name: height, label: "Height in px (about 220–290)", widget: number, value_type: int, default: 250 }
+              - { name: width, label: "Spine thickness in px (about 26–50)", widget: number, value_type: int, default: 32 }
+              - { name: open, label: "Show this one open when the page loads", widget: boolean, default: false }
+              - { name: url, label: "Link (e.g. Goodreads) shown when opened", widget: string, required: false }
+
+      - name: design
+        label: Design & Video
+        file: src/data/design.json
+        fields:
+          - { name: intro, label: Intro line, widget: string }
+          - { name: graphicsTitle, label: Graphics — title, widget: string }
+          - { name: graphicsText, label: Graphics — description, widget: text }
+          - name: graphics
+            label: Graphics
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { name: image, label: Image, widget: image }
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: featured, label: Featured (⭐), widget: boolean, default: false }
+          - { name: videosTitle, label: Videos — title, widget: string }
+          - { name: videosText, label: Videos — description, widget: text }
+          - name: videos
+            label: Videos
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: url, label: "YouTube / Vimeo link, or upload an mp4", widget: file }
+              - { name: description, label: Description, widget: text, required: false }
+              - { name: tags, label: Tags, widget: list, required: false }
+              - { name: featured, label: Featured (⭐), widget: boolean, default: false }
+          - { name: tools, label: "Tools you use (counted in the stats)", widget: list, required: false }
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    folder: src/content/projects
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} ({{fields.year}})"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Short description, widget: text }
+      - { name: year, label: "Year (e.g. 2026 or 2023–26)", widget: string }
+      - { name: category, label: "Category (e.g. Web3 · Game)", widget: string, required: false }
+      - { name: status, label: Status, widget: select, options: [Live, In progress, Completed, Archived], default: Live }
+      - { name: thumbnail, label: Screenshot, widget: image, required: false }
+      - { name: live, label: Live URL, widget: string, required: false }
+      - { name: code, label: Source code URL, widget: string, required: false }
+      - { name: stack, label: Tech stack, widget: list, required: false }
+      - { name: featured, label: Show on home page, widget: boolean, default: false }
+      - { name: archived, label: "Put in 'Archive' list", widget: boolean, default: false }
+      - { name: order, label: "Order (lower shows first)", widget: number, default: 0, value_type: int }
+      - { name: timeline, label: "Timeline (e.g. Oct – Nov 2026)", widget: string, required: false }
+      - { name: role, label: Your role, widget: string, required: false }
+      - { name: team, label: Team, widget: string, required: false }
+      - { name: challenges, label: Key challenges, widget: list, required: false }
+      - { name: learnings, label: Key learnings, widget: list, required: false }
+      - { name: body, label: Case study, widget: markdown, required: false }
+
+  - name: blog
+    label: Blog
+    label_singular: Post
+    folder: src/content/blog
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} — {{fields.date | date('MMM YYYY')}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Subtitle / short description, widget: text, required: false }
+      - { name: date, label: Publish date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+      - { name: cover, label: Cover image, widget: image, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: draft, label: "Draft (hide from site)", widget: boolean, default: false }
+      - { name: body, label: Post, widget: markdown }
+
+  - name: experience
+    label: Work Experience
+    label_singular: Job
+    folder: src/content/experience
+    create: true
+    slug: "{{company}}"
+    summary: "{{fields.company}} — {{fields.role}}"
+    fields:
+      - { name: company, label: Company, widget: string }
+      - { name: role, label: Role, widget: string }
+      - { name: start, label: "Start (e.g. Jan 2025)", widget: string }
+      - { name: end, label: "End (type Present for current job — shows a 'now' badge)", widget: string, default: Present }
+      - { name: location, label: Location, widget: string, required: false }
+      - { name: logo, label: Company logo, widget: image, required: false }
+      - { name: url, label: Company website, widget: string, required: false }
+      - { name: linkedin, label: Company LinkedIn, widget: string, required: false }
+      - { name: tech, label: "Tech used (shown with logos)", widget: list, required: false }
+      - { name: order, label: "Order (lower shows first)", widget: number, default: 0, value_type: int }
+      - { name: body, label: "What you did (bullet points, **bold** key words)", widget: markdown }

@@ -1,0 +1,176 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Experience from '../components/Experience.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import Activity from '../components/Activity.astro';
+import Bookshelf from '../components/Bookshelf.astro';
+import site from '../data/site.json';
+import books from '../data/books.json';
+import { getProjects, getPosts, getExperience, fmtMonth } from '../lib/content';
+import { rich, paragraphs } from '../lib/rich';
+
+const projects = await getProjects();
+const live = projects.filter((p) => !p.data.archived);
+const featured = (live.some((p) => p.data.featured) ? live.filter((p) => p.data.featured) : live).slice(0, 4);
+const posts = (await getPosts()).slice(0, 4);
+const experience = (await getExperience()).slice(0, 2);
+const city = site.location.split(',')[0].trim();
+
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
+const projNum = featured.length ? num() : '';
+const workNum = experience.length ? num() : '';
+const aboutNum = num();
+const studioNum = site.services?.length ? num() : '';
+const commitsNum = site.githubUsername || site.leetcodeUsername ? num() : '';
+const writingNum = posts.length ? num() : '';
+const elseNum = num();
+const booksNum = books.books?.length ? num() : '';
+const hiNum = num();
+
+const elsewhere = [
+  { href: '/graphics-videos', t: 'Design & video', s: 'Posters, brand work and edits' },
+  { href: '/journey', t: 'Journey', s: 'What I did each year' },
+  { href: '/journey/certificates', t: 'Certificates', s: 'Courses, events and hackathons' },
+  { href: '/gears', t: 'Uses', s: 'Hardware and apps I use every day' },
+];
+---
+<Layout rail>
+  <section id="top" data-rail="top">
+    <Hero />
+
+    <div class="intro-top">
+      <div class="pfp">
+        <div class="main"><img src={site.profileImage} alt={site.name} /></div>
+        <img class="mini" src="/images/sprite.png" alt="" />
+      </div>
+      <div class="where">{site.location}<br /><b data-clock={site.timezone}>--:--</b> {site.timezoneLabel}</div>
+    </div>
+
+    {site.building && <a class="pill" href="/projects"><span class="d"></span>{site.building} <Icon name="arrow-up-right" class="ic12" /></a>}
+    <h1 class="name">{site.name}</h1>
+    <p class="subtitle">{site.role}</p>
+    <p class="bio" set:html={rich(site.bio)} />
+
+    <div class="cta-row">
+      <a class="btn primary" href="/projects"><Icon name="code" /> See my work</a>
+      <a class="btn" href="/resume"><Icon name="file" /> Resume</a>
+      <div class="social-row">
+        {site.socials.map((s) => <a href={s.url} target="_blank" rel="noopener" aria-label={s.name}><Icon name={s.name} /></a>)}
+        {site.email && <a href={`mailto:${site.email}`} aria-label="Email"><Icon name="mail" /></a>}
+      </div>
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="sec" id="projects" data-rail={`${projNum} projects`}>
+      <SectionHead num={projNum} label="projects" title="Projects" sub="Recent work and things I've built." href="/projects" linkText={`All ${projects.length}`} />
+      <div class="pgrid">{featured.map((p) => <ProjectCard project={p} />)}</div>
+    </section>
+  )}
+
+  {experience.length > 0 && (
+    <section class="sec" id="work" data-rail={`${workNum} work`}>
+      <SectionHead num={workNum} label="work" title="Work" href="/work-experience" linkText="Full history" />
+      {experience.map((x) => <Experience item={x} />)}
+    </section>
+  )}
+
+  <section class="sec" id="about" data-rail={`${aboutNum} about`}>
+    <SectionHead num={aboutNum} label="about" title="About" />
+    <div class="about rv">
+      <div>
+        <p class="hi"><b id="greet">Hello!</b> <span id="greet-time"></span></p>
+        {paragraphs(site.about).map((p) => <p set:html={rich(p)} />)}
+      </div>
+      {site.now?.length > 0 && (
+        <div class="nowbox">
+          <div class="h"><b>/now</b><span>{site.nowDate}</span></div>
+          <ul>{site.now.map((i) => <li set:html={rich(i)} />)}</ul>
+        </div>
+      )}
+    </div>
+    {site.stats?.length > 0 && (
+      <div class="stats rv">{site.stats.map((s) => <div class="stat"><div class="v">{s.value}</div><div class="l">{s.label}</div></div>)}</div>
+    )}
+  </section>
+
+  {studioNum && (
+    <section class="sec" id="studio" data-rail={`${studioNum} ${site.studioTitle.toLowerCase()}`}>
+      <SectionHead num={studioNum} label={site.studioTitle.toLowerCase()} title={site.studioTitle} href={site.studioLink || undefined} linkText={site.studioLink ? site.studioLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : ''} external />
+      {site.studioIntro && <p class="studio-intro" set:html={rich(site.studioIntro)} />}
+      <div class="services rv">
+        {site.services.map((s) => <div class="svc"><h4><span>{s.icon}</span>{s.title}</h4><p>{s.text}</p></div>)}
+      </div>
+      {site.studioLink && <a class="under-link" href={site.studioLink} target="_blank" rel="noopener">{site.studioLinkLabel} <Icon name="arrow-up-right" class="ic12" /></a>}
+    </section>
+  )}
+
+  {commitsNum && <Activity num={commitsNum} />}
+
+  {writingNum && (
+    <section class="sec" id="writing" data-rail={`${writingNum} writing`}>
+      <SectionHead num={writingNum} label="writing" title="Writing" href="/blog" linkText="All posts" />
+      <ul class="wlist rv">
+        {posts.map((p) => <li><a href={`/blog/${p.id}`}><span class="t">{p.data.title}</span><span class="d">{fmtMonth(p.data.date)}</span></a></li>)}
+      </ul>
+    </section>
+  )}
+
+  <section class="sec" id="elsewhere" data-rail={`${elseNum} elsewhere`}>
+    <SectionHead num={elseNum} label="elsewhere" title="Elsewhere" />
+    <div class="egrid rv">
+      {elsewhere.map((e) => <a class="ecard" href={e.href}><div><b>{e.t}</b><span>{e.s}</span></div><Icon name="arrow-right" /></a>)}
+    </div>
+  </section>
+
+  {booksNum && <Bookshelf num={booksNum} />}
+
+  <section class="sec" id="contact" data-rail={`${hiNum} say hi`}>
+    <div class="hi-card rv">
+      <div class="eyebrow"><b>{hiNum}</b> / say hi</div>
+      <h2>{site.contactTitle}</h2>
+      <p>{site.contactText}</p>
+      {site.bookCallUrl
+        ? <a class="btn primary" href={site.bookCallUrl} target="_blank" rel="noopener"><img src={site.profileImage} alt="" /> Book a 20-min call</a>
+        : <a class="btn primary" href="/contact"><img src={site.profileImage} alt="" /> Send me a message</a>}
+      <div class="clist">
+        {site.socials.map((s) => (
+          <a class="citem" href={s.url} target="_blank" rel="noopener">
+            <Icon name={s.name} class="si" />
+            <span class="tx"><b>{s.name}</b><span class="h">{s.handle || s.url}</span></span>
+            <span class="arr">↗</span>
+          </a>
+        ))}
+        {site.email && (
+          <a class="citem" href={`mailto:${site.email}`}>
+            <Icon name="mail" class="si" />
+            <span class="tx"><b>Email</b><span class="h">{site.email}</span></span>
+            <button class="copy" data-copy={site.email}>copy</button>
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+
+<script define:vars={{ tz: site.timezone, city }}>
+  // greeting based on your local time zone
+  (function () {
+    let h = new Date().getHours();
+    let t = '';
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).formatToParts(new Date());
+      const hh = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: tz }).format(new Date()));
+      h = hh % 24;
+      t = parts.map((p) => p.value).join('').toLowerCase();
+    } catch (e) {}
+    const g = h < 5 ? 'Hello, night owl!' : h < 12 ? 'Good morning!' : h < 17 ? 'Good afternoon!' : 'Good evening!';
+    document.getElementById('greet').textContent = g;
+    if (t && city) document.getElementById('greet-time').textContent = `It's ${t} here in ${city}.`;
+  })();
+</script>

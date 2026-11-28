@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+---
+<Layout title="Contact" description={site.contactPageText}>
+  <div class="page-hero">
+    <h1>Contact</h1>
+    <p>{site.contactPageText}</p>
+  </div>
+
+  <div class="form-card rv">
+    <h3>Send me a message</h3>
+    <p>Fill in the form and I'll get back to you as soon as I can.</p>
+    {site.web3formsKey ? (
+      <form id="contact-form" data-key={site.web3formsKey}>
+        <div class="fgrid">
+          <div class="field"><label for="f-name">Name *</label><input id="f-name" name="name" required placeholder="Your full name" /></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" placeholder="+00 00000 00000" /></div>
+          <div class="field full"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" required placeholder="you@example.com" /></div>
+          <div class="field full"><label for="f-msg">Message *</label><textarea id="f-msg" name="message" required placeholder="Tell me about your project or just say hello"></textarea></div>
+        </div>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+        <button class="btn primary" type="submit" style="margin-top:16px">➤ Send message</button>
+        <div class="form-status" id="form-status" role="status"></div>
+      </form>
+    ) : (
+      <div class="empty" style="margin-top:0">The message form turns on once you paste your free Web3Forms access key in the admin panel → Site Settings.</div>
+    )}
+  </div>
+
+  <div class="clist rv" style="margin-top:20px">
+    {site.socials.map((s) => (
+      <a class="citem" href={s.url} target="_blank" rel="noopener">
+        <Icon name={s.name} class="si" />
+        <span class="tx"><b>{s.name}</b><span class="h">{s.handle || s.url}</span></span>
+        <span class="arr">↗</span>
+      </a>
+    ))}
+    {site.email && (
+      <a class="citem" href={`mailto:${site.email}`}>
+        <Icon name="mail" class="si" />
+        <span class="tx"><b>Email</b><span class="h">{site.email}</span></span>
+        <button class="copy" data-copy={site.email}>copy</button>
+      </a>
+    )}
+  </div>
+</Layout>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!status) return;
+    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    btn.disabled = true; status.className = 'form-status'; status.textContent = 'Sending…';
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...data, access_key: form.dataset.key, subject: 'New message from your portfolio' }),
+      });
+      const json = await res.json();
+      if (json.success) { status.className = 'form-status ok'; status.textContent = 'Thanks! Your message was sent.'; form.reset(); }
+      else throw new Error(json.message);
+    } catch {
+      status.className = 'form-status err'; status.textContent = 'Something went wrong. Please try again or email me directly.';
+    } finally { btn.disabled = false; }
+  });
+</script>

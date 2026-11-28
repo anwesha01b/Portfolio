@@ -1,0 +1,101 @@
+---
+// Bookshelf: spines rise in one by one, lift on hover, and open to show the cover when clicked.
+import data from '../data/books.json';
+interface Props { num: string }
+const { num } = Astro.props;
+type Book = { title: string; author?: string; spine?: string; cover?: string; spineColor?: string; textColor?: string; height?: number; width?: number; open?: boolean; url?: string };
+const books = (data.books || []) as Book[];
+const openIdx = books.findIndex((b) => b.open);
+---
+<section class="sec shelf-sec" id="bookshelf" data-rail={`${num} bookshelf`}>
+  <div class="eyebrow"><b>{num}</b> / bookshelf</div>
+  <div class="shelf-box">
+    {data.note && (
+      <div class="shelf-note" aria-hidden="true">
+        <span>{data.note}</span>
+        <svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M62 4c6 18-4 36-50 44" /><path d="M20 40l-9 8 11 4" /></svg>
+      </div>
+    )}
+    <div class="shelf-rail">
+      <div class="shelf-books">
+        {books.map((b, i) => (
+          <div class="bk-reveal" style={`transition-delay:${i * 70}ms`}>
+            <button
+              type="button"
+              class="book"
+              data-open={String(i === openIdx)}
+              aria-pressed={String(i === openIdx)}
+              aria-label={`${b.title}${b.author ? `, by ${b.author}` : ''}`}
+              data-title={b.title}
+              data-author={b.author || ''}
+              data-url={b.url || ''}
+              style={`--h:${b.height || 250}px;--w:${b.width || 32}px;--ratio:0.66;--bg:${b.spineColor || '#2f1828'};--ink:${b.textColor || '#ffffff'}`}
+            >
+              <span class="bk-art">
+                <span class="bk-vol">
+                  <span class="bk-cover">
+                    {b.cover
+                      ? <img src={b.cover} alt="" loading="lazy" class="bk-cover-img" />
+                      : <span class="bk-fallback-cover"><b>{b.title}</b>{b.author && <small>{b.author}</small>}</span>}
+                  </span>
+                </span>
+                <span class="bk-spine">
+                  {b.spine
+                    ? <img src={b.spine} alt="" loading="lazy" />
+                    : <span class="bk-fallback-spine"><b>{b.title}</b>{b.author && <small>{b.author}</small>}</span>}
+                </span>
+              </span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <div class="shelf-base"></div>
+    </div>
+    <div class="shelf-caption" aria-live="polite">
+      {openIdx >= 0
+        ? <><b>{books[openIdx].title}</b>{books[openIdx].author && <span> · {books[openIdx].author}</span>}{books[openIdx].url && <a href={books[openIdx].url} target="_blank" rel="noopener"> ↗</a>}</>
+        : <span>Tap a book to open it</span>}
+    </div>
+  </div>
+</section>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.shelf-box');
+  if (box) {
+    const books = [...box.querySelectorAll<HTMLButtonElement>('.book')];
+    const caption = box.querySelector<HTMLElement>('.shelf-caption')!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+    // use each cover's real proportions so the opened book isn't stretched
+    books.forEach((b) => {
+      const img = b.querySelector<HTMLImageElement>('.bk-cover-img');
+      if (!img) return;
+      const set = () => img.naturalWidth && b.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight));
+      img.complete ? set() : img.addEventListener('load', set);
+    });
+
+    const setCaption = (b?: HTMLButtonElement) => {
+      if (!b) { caption.innerHTML = '<span>Tap a book to open it</span>'; return; }
+      const { title = '', author = '', url = '' } = b.dataset;
+      caption.innerHTML = `<b>${esc(title)}</b>${author ? `<span> · ${esc(author)}</span>` : ''}${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">↗</a>` : ''}`;
+    };
+
+    books.forEach((b) =>
+      b.addEventListener('click', () => {
+        const opening = b.dataset.open !== 'true';
+        books.forEach((o) => { o.dataset.open = 'false'; o.setAttribute('aria-pressed', 'false'); });
+        if (opening) {
+          b.dataset.open = 'true'; b.setAttribute('aria-pressed', 'true');
+          setTimeout(() => b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }), 280);
+        }
+        setCaption(opening ? b : undefined);
+      })
+    );
+
+    // staggered rise-in when the shelf scrolls into view
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { box.classList.add('shown'); io.disconnect(); }
+    }, { threshold: 0.2 });
+    io.observe(box);
+  }
+</script>

@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+const main = projects.filter((p) => !p.data.archived);
+const archive = projects.filter((p) => p.data.archived);
+---
+<Layout title="Projects" description="Things I've built.">
+  <div class="page-head">
+    <div class="eyebrow">~/projects</div>
+    <h1>Projects</h1>
+    <p>Everything I've built, newest first. Open any card for the full story.</p>
+  </div>
+
+  {main.length > 0 && (
+    <section class="sec" style="padding-top:40px">
+      <SectionHead label={`shipped & live · ${main.length}`} title="Shipped & live" sub="Live products, tools and client work." />
+      <div class="pgrid">{main.map((p) => <ProjectCard project={p} />)}</div>
+    </section>
+  )}
+
+  {archive.length > 0 && (
+    <section class="sec">
+      <SectionHead label={`archive · ${archive.length}`} title="Archive" sub="Older and smaller things." />
+      <div class="arch rv">
+        {archive.map((p) => (
+          <a href={`/projects/${p.id}`}>
+            <span class="y">{p.data.year}</span>
+            <span><span class="t">{p.data.title}</span> <span class="s">— {p.data.summary}</span></span>
+            <span class="c">{p.data.category}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {projects.length === 0 && <div class="empty">No projects yet. Add one from the admin panel.</div>}
+</Layout>

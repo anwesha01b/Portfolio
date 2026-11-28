@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Experience from '../components/Experience.astro';
+import { getExperience } from '../lib/content';
+const jobs = await getExperience();
+---
+<Layout title="Work Experience" description="Where I've worked and what I did there.">
+  <div class="page-head">
+    <div class="eyebrow">~/work</div>
+    <h1>Work Experience</h1>
+    <p>Where I've worked and what I did there.</p>
+  </div>
+  <div style="margin-top:40px">
+    {jobs.length ? jobs.map((j) => <Experience item={j} />) : <div class="empty">No work entries yet. Add one from the admin panel.</div>}
+  </div>
+</Layout>

@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+interface Props { num?: string; label: string; title?: string; sub?: string; href?: string; linkText?: string; external?: boolean; flush?: boolean }
+const { num, label, title, sub, href, linkText, external, flush } = Astro.props;
+---
+<div class={`sec-head ${flush ? 'flush' : ''}`}>
+  <div>
+    <div class="eyebrow">{num && <b>{num}</b>}{num && ' / '}{label}</div>
+    {title && <h2>{title}</h2>}
+    {sub && <p>{sub}</p>}
+  </div>
+  {href && <a class="more" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>{linkText} <Icon name="arrow-right" class="ar" /></a>}
+</div>

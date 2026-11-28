@@ -1,0 +1,6 @@
+{
+  "intro": "Courses, events and hackathons.",
+  "items": [
+    { "name": "Sample Certificate", "issuer": "Issuer name", "date": "Nov 2026", "url": "" }
+  ]
+}

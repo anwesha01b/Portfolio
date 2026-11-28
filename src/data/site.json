@@ -1,0 +1,70 @@
+{
+  "name": "Anwesha Bhagat",
+  "shortName": "you",
+  "role": "Aspiring Software Engineer",
+  "location": "Bengaluru, Karnataka",
+  "timezone": "UTC",
+  "timezoneLabel": "UTC",
+  "building": "My own mini payment gateway",
+  "bio": "Hey! I'm a **3rd-year Computer Science and Business Systems undergraduate at BMSCE, Bengaluru**, with a strong curiosity for technology and a passion for turning ideas into practical solutions. I'm currently exploring the world of **Data Structures & Algorithms using {{C++}}**, sharpening my problem-solving skills, and building projects that tackle real-world challenges. I love experimenting with new technologies, exploring tools, learning by building, and constantly pushing myself to try new things. Beyond the tech space, I'm a travel enthusiast, an avid reader, and someone who believes there's always a good playlist for every moment.",
+  "profileImage": "/images/profile.png",
+  "resume": "",
+  "email": "anweshaabhagat@gmail.com",
+  "bookCallUrl": "",
+  "socials": [
+    {
+      "name": "LeetCode",
+      "url": "https://leetcode.com/u/anwesha13/",
+      "handle": "@anwesha13"
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/in/anwesha-bhagat-61288b308/",
+      "handle": "in/anwesha-bhagat-61288b308/"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/anwesha01b",
+      "handle": "@anwesha01b"
+    }
+  ],
+  "about": "I'm someone who is naturally curious, loves exploring new ideas, and enjoys figuring out how things work. My interest in technology comes from the possibilities it creates — the ability to turn an idea into something meaningful, solve everyday problems, and build things that people can actually use.\n\nI'm currently a **pre-final-year Computer Science and Business Systems (CSBS) undergraduate at BMS College of Engineering, Bengaluru**, having completed my schooling at **Loreto Convent**. Over the course of my academic journey, I've developed a growing interest in software development, problem-solving, and exploring different areas of technology. From strengthening my foundations in **Data Structures and Algorithms using {{C++}}** to experimenting with different tech stacks, I'm constantly looking for opportunities to learn, build, and challenge myself.\n\nI enjoy working on projects that bring together different technologies to address real-world problems. I've explored this through personal projects, academic work, and hackathons, where I've had opportunities to brainstorm ideas, collaborate with others, experiment with unfamiliar tools, and turn concepts into working solutions. I enjoy taking on different roles within a team, whether that means exploring a new technology, working on implementation, or figuring out how to approach a problem. I'm particularly interested in growing as a **Software Development Engineer (SDE)** and working towards building practical, scalable and impactful software.\n\nBeyond coding, I'm someone who loves exploring just as much. Travelling, discovering new places, listening to music, and reading books around psychology and self-growth are some of the things I enjoy. I believe there's always something new to experience, learn, or look at from a different perspective.\n\nI'm still figuring things out, exploring new possibilities, and discovering where my interests can take me. For me, learning doesn't stop at knowing a technology — it's about experimenting, building, making mistakes, and continuously getting better. **Always curious, always exploring, and always building something new.**",
+  "nowDate": "Nov 2026",
+  "now": [
+    "What you're working on right now",
+    "Something you're learning",
+    "Something you're reading"
+  ],
+  "stats": [
+    {
+      "value": "2024",
+      "label": "shipping since"
+    },
+    {
+      "value": "0",
+      "label": "projects shipped"
+    }
+  ],
+  "studioTitle": "Services",
+  "studioIntro": "Write a line about the kind of work you take on.",
+  "studioLink": "",
+  "studioLinkLabel": "See pricing & process",
+  "services": [
+    {
+      "icon": "⚡",
+      "title": "Service one",
+      "text": "One line about this service."
+    },
+    {
+      "icon": "✦",
+      "title": "Service two",
+      "text": "One line about this service."
+    }
+  ],
+  "githubUsername": "anwesha01b",
+  "leetcodeUsername": "anwesha13",
+  "contactTitle": "Want to work together?",
+  "contactText": "I'm currently **open to internship opportunities, software development roles, and collaborations on exciting tech projects** where I can learn, contribute, and grow as a developer. Always happy to connect, exchange ideas, and explore new opportunities. I usually respond to messages within 24–48 hours!",
+  "contactPageText": "Write a line for the top of your Contact page.",
+  "web3formsKey": ""
+}

@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import Icon from './Icon.astro';
+import { techChip } from '../lib/rich';
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+const current = /present|now|current/i.test(d.end || '');
+---
+<article class="job rv">
+  <div class="job-head">
+    <div class="job-id">
+      <div class="logo">{d.logo ? <img src={d.logo} alt={d.company} /> : d.company.charAt(0)}</div>
+      <div>
+        <h3>
+          {d.company}
+          {d.url && <a class="ic" href={d.url} target="_blank" rel="noopener" aria-label="Website"><Icon name="globe" /></a>}
+          {d.linkedin && <a class="ic" href={d.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
+          {current && <span class="now-badge">now</span>}
+        </h3>
+        <div class="r">{d.role}</div>
+      </div>
+    </div>
+    <div class="job-when">{d.start} - {d.end}{d.location && <><br />{d.location}</>}</div>
+  </div>
+  {d.tech.length > 0 && <div class="techs" set:html={d.tech.map(techChip).join('')} />}
+  <div class="job-body"><Content /></div>
+</article>

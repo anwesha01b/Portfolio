@@ -1,0 +1,19 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n site,cms -c magenta,green \"astro dev --port 4321\" \"node scripts/cms.mjs\"",
+    "site": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "decap-server": "^3.0.0"
+  }
+}

@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPosts, fmtLong } from '../../lib/content';
+const posts = await getPosts();
+---
+<Layout title="Writing" description="Thoughts and tutorials.">
+  <div class="page-hero">
+    <h1>Writing</h1>
+    <p>Thoughts, notes and things I've learned.</p>
+  </div>
+  {posts.length > 0 ? (
+    <div class="pgrid" style="margin-top:30px">
+      {posts.map((p) => (
+        <a href={`/blog/${p.id}`} class="bcard rv">
+          {p.data.cover && <div class="im"><img src={p.data.cover} alt="" loading="lazy" /></div>}
+          <div class="bd">
+            <span class="dt">{fmtLong(p.data.date)}</span>
+            <h3>{p.data.title}</h3>
+            {p.data.description && <p>{p.data.description}</p>}
+            {p.data.tags.length > 0 && <ul class="chips">{p.data.tags.map((t) => <li>{t}</li>)}</ul>}
+          </div>
+        </a>
+      ))}
+    </div>
+  ) : <div class="empty">No posts yet. Write one from the admin panel.</div>}
+</Layout>

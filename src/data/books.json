@@ -1,0 +1,12 @@
+{
+  "note": "Books I keep coming back to",
+  "books": [
+    { "title": "Book One", "author": "Author Name", "spine": "", "cover": "", "spineColor": "#f3ede4", "textColor": "#3a2a20", "height": 236, "width": 30, "open": false, "url": "" },
+    { "title": "Book Two", "author": "Author Name", "spine": "", "cover": "", "spineColor": "#b8432a", "textColor": "#f3d9a4", "height": 270, "width": 44, "open": true, "url": "" },
+    { "title": "Book Three", "author": "Author Name", "spine": "", "cover": "", "spineColor": "#141414", "textColor": "#e0a040", "height": 250, "width": 36, "open": false, "url": "" },
+    { "title": "Book Four", "author": "Author Name", "spine": "", "cover": "", "spineColor": "#d7192f", "textColor": "#ffffff", "height": 262, "width": 34, "open": false, "url": "" },
+    { "title": "Book Five", "author": "Author Name", "spine": "", "cover": "", "spineColor": "#fbfaf7", "textColor": "#111111", "height": 280, "width": 46, "open": false, "url": "" },
+    { "title": "Book Six", "author": "Author Name", "spine": "", "cover": "", "spineColor": "#ff5a1f", "textColor": "#1a0d16", "height": 242, "width": 34, "open": false, "url": "" },
+    { "title": "Book Seven", "author": "Author Name", "spine": "", "cover": "", "spineColor": "#4a2238", "textColor": "#fbe3ea", "height": 256, "width": 32, "open": false, "url": "" }
+  ]
+}

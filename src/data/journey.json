@@ -1,0 +1,11 @@
+{
+  "intro": "What I've done each year. Edit this from the admin panel → Journey.",
+  "years": [
+    {
+      "year": "2026",
+      "items": [
+        { "date": "Nov 2026", "text": "Launched my new **portfolio**." }
+      ]
+    }
+  ]
+}

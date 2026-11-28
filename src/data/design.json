@@ -1,0 +1,10 @@
+{
+  "intro": "Posters, photo edits and videos I've made.",
+  "graphicsTitle": "Graphic Design",
+  "graphicsText": "Describe your design work here.",
+  "graphics": [],
+  "videosTitle": "Video Production",
+  "videosText": "Describe your video work here.",
+  "videos": [],
+  "tools": ["Photoshop", "Figma"]
+}

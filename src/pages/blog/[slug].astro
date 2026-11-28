@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { render } from 'astro:content';
+import { getPosts, fmtLong } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p) => ({
+    params: { slug: p.id },
+    props: { post: p, related: posts.filter((x) => x.id !== p.id).slice(0, 2) },
+  }));
+}
+const { post, related } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+---
+<Layout title={d.title} description={d.description} image={d.cover}>
+  <div class="page-head">
+    <a class="back" href="/blog">← Back to blog</a>
+    <h1 style="margin-top:18px">{d.title}</h1>
+  </div>
+  {d.cover && <div class="cover"><img src={d.cover} alt="" /></div>}
+  {d.tags.length > 0 && <div class="tagrow">{d.tags.map((t) => <span class="tag">{t.toLowerCase()}</span>)}</div>}
+  <div style="margin:16px 0 30px">
+    {d.description && <p class="muted" style="margin:0 0 4px;font-size:1.05rem">{d.description}</p>}
+    <span class="mono muted" style="font-size:.75rem">{fmtLong(d.date)}</span>
+  </div>
+  <article class="prose"><Content /></article>
+
+  {related.length > 0 && (
+    <section class="sec">
+      <SectionHead label="keep reading" title="Related Posts" href="/blog" linkText="View all blogs" />
+      <div class="pgrid">
+        {related.map((p) => (
+          <a href={`/blog/${p.id}`} class="bcard">
+            {p.data.cover && <div class="im"><img src={p.data.cover} alt="" loading="lazy" /></div>}
+            <div class="bd">
+              <span class="dt">{fmtLong(p.data.date)}</span>
+              <h3>{p.data.title}</h3>
+              {p.data.description && <p>{p.data.description}</p>}
+              <span class="more" style="margin-top:6px">Read more →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Layout>

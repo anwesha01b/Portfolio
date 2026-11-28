@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import journey from '../../data/journey.json';
+import { rich } from '../../lib/rich';
+const years = [...(journey.years || [])].sort((a, b) => String(b.year).localeCompare(String(a.year)));
+---
+<Layout title="Journey" description={journey.intro}>
+  <div class="page-hero">
+    <h1>Journey</h1>
+    <p>What I've done each year.</p>
+  </div>
+  <div class="page-head" style="padding-top:30px">
+    <h1>My Journey</h1>
+    <p>{journey.intro}</p>
+    <a class="more" href="/journey/certificates" style="margin-top:12px">Certificates →</a>
+  </div>
+  {years.map((y) => (
+    <div class="year rv">
+      <h2>{y.year}</h2>
+      <ul>{(y.items || []).map((i) => <li><b>{i.date}</b>{i.date ? ': ' : ''}<span set:html={rich(i.text)} /></li>)}</ul>
+    </div>
+  ))}
+  {years.length === 0 && <div class="empty">Nothing here yet. Add years from the admin panel → Journey.</div>}
+</Layout>

@@ -1,0 +1,20 @@
+{
+  "intro": "The hardware, apps and browser extensions I use every day.",
+  "groups": [
+    {
+      "title": "Devices",
+      "style": "icons",
+      "items": [
+        { "name": "Your laptop", "kind": "laptop", "url": "" },
+        { "name": "Your phone", "kind": "phone", "url": "" }
+      ]
+    },
+    {
+      "title": "Software",
+      "style": "numbered",
+      "items": [
+        { "name": "An app you use", "kind": "", "url": "" }
+      ]
+    }
+  ]
+}

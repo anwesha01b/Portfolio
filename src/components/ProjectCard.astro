@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+import { domainOf } from '../lib/rich';
+const { project } = Astro.props;
+const d = project.data;
+const href = `/projects/${project.id}`;
+const meta = [d.year, ...(d.category ? d.category.split(/\s*[·,]\s*/) : [])].filter(Boolean).join(' · ');
+const isLive = (d.status || '').toLowerCase() === 'live';
+---
+<article class="pcard rv">
+  <a class="browser" href={href} aria-label={d.title}>
+    <div class="bar"><i></i><i></i><i></i><span>{domainOf(d.live) || `${project.id}`}</span></div>
+    <div class="shot">{d.thumbnail ? <img src={d.thumbnail} alt={d.title} loading="lazy" /> : <div class="ph">{d.title}</div>}</div>
+  </a>
+  <div class="pbody">
+    <div class="pmeta"><span>{meta}</span>{d.status && <span class={`status ${isLive ? 'live' : ''}`}>{d.status}</span>}</div>
+    <h3><a href={href}>{d.title}</a></h3>
+    <p>{d.summary}</p>
+    {d.stack.length > 0 && <ul class="chips">{d.stack.map((s: string) => <li>{s}</li>)}</ul>}
+    <div class="plinks">
+      {d.live && <a href={d.live} target="_blank" rel="noopener">Visit <Icon name="arrow-up-right" class="i" /></a>}
+      {d.code && <a href={d.code} target="_blank" rel="noopener"><Icon name="github" class="i" /> Code</a>}
+      <a class="cs" href={href}>Case study <Icon name="arrow-right" class="i" /></a>
+    </div>
+  </div>
+</article>

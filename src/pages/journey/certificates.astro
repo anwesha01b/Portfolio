@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import certs from '../../data/certificates.json';
+const items = certs.items || [];
+---
+<Layout title="Certificates" description={certs.intro}>
+  <div class="page-head">
+    <a class="back" href="/journey">← Journey</a>
+    <h1 style="margin-top:14px">Certificates</h1>
+    <p>{certs.intro}</p>
+  </div>
+  {items.length > 0 ? (
+    <div class="rows rv">
+      {items.map((c) => {
+        const inner = <><b>{c.name}</b><span class="r">{[c.issuer, c.date].filter(Boolean).join(' · ')}{c.url && ' ↗'}</span></>;
+        return c.url ? <a class="row" href={c.url} target="_blank" rel="noopener">{inner}</a> : <div class="row">{inner}</div>;
+      })}
+    </div>
+  ) : <div class="empty">No certificates yet. Add them from the admin panel → Certificates.</div>}
+</Layout>

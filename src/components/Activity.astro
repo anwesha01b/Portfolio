@@ -1,0 +1,127 @@
+---
+// "Commits" section: GitHub contributions + LeetCode submissions heatmaps with a tab switch.
+import SectionHead from './SectionHead.astro';
+import site from '../data/site.json';
+interface Props { num: string }
+const { num } = Astro.props;
+const gh = site.githubUsername || '';
+const lc = site.leetcodeUsername || '';
+const first = gh ? 'github' : 'leetcode';
+const legend = '<div class="gh-legend">Less <i style="background:var(--heat-0)"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>';
+---
+<section class="sec" id="commits" data-rail={`${num} commits`}>
+  <SectionHead num={num} label="commits" title="Commits" sub="Loading activity…" href={first === 'github' ? `https://github.com/${gh}` : `https://leetcode.com/u/${lc}/`} linkText={first === 'github' ? 'GitHub' : 'LeetCode'} external />
+  <div class="act rv" data-gh={gh} data-lc={lc}>
+    {gh && lc && (
+      <div class="act-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="github">GitHub</button>
+        <button role="tab" aria-selected="false" data-tab="leetcode">LeetCode</button>
+      </div>
+    )}
+    {gh && (
+      <div class="gh" data-panel="github" hidden={first !== 'github'}>
+        <div class="gh-months"></div><div class="gh-grid"></div>
+        <Fragment set:html={legend} />
+      </div>
+    )}
+    {lc && (
+      <div class="gh" data-panel="leetcode" hidden={first !== 'leetcode'}>
+        <div class="gh-months"></div><div class="gh-grid"></div>
+        <div class="lc-foot"><div class="lc-solved"></div><Fragment set:html={legend} /></div>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  type Day = { date: string; count: number; level: number };
+  const root = document.querySelector<HTMLElement>('.act');
+  if (root) {
+    const gh = root.dataset.gh || '';
+    const lc = root.dataset.lc || '';
+    const section = root.closest('section')!;
+    const sub = section.querySelector<HTMLElement>('.sec-head p')!;
+    const more = section.querySelector<HTMLAnchorElement>('.sec-head .more');
+    const text: Record<string, string> = { github: 'Loading GitHub activity…', leetcode: 'Loading LeetCode activity…' };
+    let active = gh ? 'github' : 'leetcode';
+
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const draw = (panel: HTMLElement, days: Day[]) => {
+      const pad = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
+      panel.querySelector('.gh-grid')!.innerHTML =
+        '<i style="visibility:hidden"></i>'.repeat(pad) +
+        days.map((d) => `<i data-l="${d.level}" title="${d.count} on ${d.date}"></i>`).join('');
+      const months: string[] = [];
+      let last = -1;
+      days.forEach((d, i) => {
+        const dt = new Date(d.date + 'T00:00:00Z');
+        const col = Math.floor((i + pad) / 7);
+        if (dt.getUTCDate() <= 7 && dt.getUTCMonth() !== last && col > 0) {
+          last = dt.getUTCMonth();
+          months.push(`<span style="left:${col * 13}px">${dt.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}</span>`);
+        }
+      });
+      panel.querySelector('.gh-months')!.innerHTML = months.join('');
+    };
+    const show = (tab: string) => {
+      active = tab;
+      root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
+      root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+      sub.textContent = text[tab];
+      if (more) {
+        more.href = tab === 'github' ? `https://github.com/${gh}` : `https://leetcode.com/u/${lc}/`;
+        more.firstChild!.textContent = (tab === 'github' ? 'GitHub' : 'LeetCode') + ' ';
+      }
+    };
+    root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
+    show(active);
+
+    if (gh) {
+      fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(gh)}?y=last`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data: { total: Record<string, number>; contributions: Day[] }) => {
+          draw(root.querySelector('[data-panel=github]')!, data.contributions);
+          const sum = Object.values(data.total).reduce((a, b) => a + b, 0);
+          text.github = `${sum.toLocaleString()} contributions on GitHub as @${gh}`;
+        })
+        .catch(() => (text.github = `GitHub activity for @${gh} couldn't be loaded right now.`))
+        .finally(() => active === 'github' && show('github'));
+    }
+
+    if (lc) {
+      const u = encodeURIComponent(lc);
+      const toObj = (c: unknown) => (typeof c === 'string' ? JSON.parse(c || '{}') : c || {}) as Record<string, number>;
+      fetch(`https://leetcode-api-faisalshohag.vercel.app/${u}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((d) => { if (!d.submissionCalendar) throw 0; return d; })
+        .catch(() => fetch(`https://alfa-leetcode-api.onrender.com/${u}/calendar`).then((r) => (r.ok ? r.json() : Promise.reject())))
+        .then((d: any) => {
+          const cal = toObj(d.submissionCalendar);
+          const byDay: Record<string, number> = {};
+          for (const [ts, n] of Object.entries(cal)) {
+            const k = iso(new Date(Number(ts) * 1000));
+            byDay[k] = (byDay[k] || 0) + Number(n);
+          }
+          const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+          const days: Day[] = [];
+          let total = 0;
+          for (let i = 364; i >= 0; i--) {
+            const dt = new Date(today.getTime() - i * 864e5);
+            const c = byDay[iso(dt)] || 0;
+            total += c;
+            days.push({ date: iso(dt), count: c, level: c === 0 ? 0 : c <= 2 ? 1 : c <= 5 ? 2 : c <= 9 ? 3 : 4 });
+          }
+          const panel = root.querySelector<HTMLElement>('[data-panel=leetcode]')!;
+          draw(panel, days);
+          text.leetcode = `${total.toLocaleString()} submissions on LeetCode as @${lc}`;
+          if (typeof d.totalSolved === 'number') {
+            text.leetcode += ` · ${d.totalSolved} solved`;
+            panel.querySelector('.lc-solved')!.innerHTML =
+              `<span class="e">Easy ${d.easySolved ?? '–'}</span><span class="m">Medium ${d.mediumSolved ?? '–'}</span><span class="h">Hard ${d.hardSolved ?? '–'}</span>`;
+          }
+        })
+        .catch(() => (text.leetcode = `LeetCode activity for @${lc} couldn't be loaded right now.`))
+        .finally(() => active === 'leetcode' && show('leetcode'));
+    }
+  }
+</script>

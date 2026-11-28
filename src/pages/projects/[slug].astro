@@ -1,0 +1,80 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import { render } from 'astro:content';
+import { getProjects } from '../../lib/content';
+import { techChip } from '../../lib/rich';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  const live = projects.filter((p) => !p.data.archived);
+  return projects.map((p) => {
+    const i = live.findIndex((x) => x.id === p.id);
+    const next = live.length > 1 ? live[(i + 1) % live.length] : null;
+    return {
+      params: { slug: p.id },
+      props: { project: p, next: next && next.id !== p.id ? next : null, related: live.filter((x) => x.id !== p.id && x.id !== next?.id).slice(0, 2) },
+    };
+  });
+}
+const { project, next, related } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const meta = [['Timeline', d.timeline || d.year], ['Role', d.role], ['Team', d.team], ['Status', d.status]].filter(([, v]) => v);
+const shown = d.stack.slice(0, 3);
+---
+<Layout title={d.title} description={d.summary} image={d.thumbnail}>
+  <div class="page-head">
+    <a class="back" href="/projects">← Back to projects</a>
+  </div>
+  {d.thumbnail && <div class="cover"><img src={d.thumbnail} alt={d.title} /></div>}
+
+  <div class="tagrow">
+    {d.status && <span class="tag brand">{d.status}</span>}
+    {shown.map((s) => <span class="tag">{s}</span>)}
+    {d.stack.length > shown.length && <span class="tag">+{d.stack.length - shown.length} more</span>}
+  </div>
+  <div class="page-head" style="padding-top:14px">
+    <h1>{d.title}</h1>
+    <p>{d.summary}</p>
+  </div>
+
+  {meta.length > 0 && <div class="meta4" style={`grid-template-columns:repeat(${meta.length},1fr)`}>{meta.map(([k, v]) => <div><h5>{k}</h5><p>{v}</p></div>)}</div>}
+
+  <div class="cta-row" style="margin-top:0">
+    {d.live && <a class="btn primary" href={d.live} target="_blank" rel="noopener"><Icon name="arrow-up-right" /> Live demo</a>}
+    {d.code && <a class="btn" href={d.code} target="_blank" rel="noopener"><Icon name="github" /> Source code</a>}
+  </div>
+
+  {d.stack.length > 0 && (
+    <>
+      <h3 style="margin:36px 0 12px;font-size:1rem">Technology Stack</h3>
+      <div class="techs" style="display:flex;flex-wrap:wrap;gap:6px" set:html={d.stack.map(techChip).join('')} />
+    </>
+  )}
+
+  {(d.challenges.length > 0 || d.learnings.length > 0) && (
+    <div class="twocol">
+      {d.challenges.length > 0 && <div class="box"><h4>Key Challenges</h4><ul>{d.challenges.map((c) => <li>{c}</li>)}</ul></div>}
+      {d.learnings.length > 0 && <div class="box"><h4>Key Learnings</h4><ul>{d.learnings.map((c) => <li>{c}</li>)}</ul></div>}
+    </div>
+  )}
+
+  <article class="prose"><Content /></article>
+
+  {next && (
+    <a class="next-card" href={`/projects/${next.id}`}>
+      <div><small>Next Project</small><b>{next.data.title}</b></div>
+      <Icon name="arrow-right" class="ic12" />
+    </a>
+  )}
+
+  {related.length > 0 && (
+    <section class="sec">
+      <SectionHead label="more" title="Related Projects" href="/projects" linkText="View all projects" />
+      <div class="pgrid">{related.map((p) => <ProjectCard project={p} />)}</div>
+    </section>
+  )}
+</Layout>

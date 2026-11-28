@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+import design from '../data/design.json';
+import { embedUrl } from '../lib/rich';
+
+type G = { title?: string; image: string; featured?: boolean };
+type V = { title: string; url: string; description?: string; tags?: string[]; featured?: boolean };
+const graphics = (design.graphics || []) as G[];
+const videos = (design.videos || []) as V[];
+const featuredCount = graphics.filter((g) => g.featured).length + videos.filter((v) => v.featured).length;
+const stats = [
+  { v: graphics.length, l: 'Graphic Works' },
+  { v: videos.length, l: 'Videos' },
+  { v: featuredCount, l: 'Featured' },
+  { v: (design.tools || []).length, l: 'Tools Used' },
+];
+const isFile = (u: string) => /\.(mp4|webm|mov)$/i.test(u);
+---
+<Layout title="Graphics & Videos" description={design.intro}>
+  <div class="page-hero">
+    <h1>Graphics &amp; Videos</h1>
+    <p>{design.intro}</p>
+  </div>
+
+  <h2 class="group-title">🎨 {design.graphicsTitle} <small>({graphics.length} works)</small></h2>
+  <p class="group-text">{design.graphicsText}</p>
+  {graphics.length > 0 ? (
+    <div class="ggrid">
+      {graphics.map((g) => (
+        <button class="gitem rv" data-full={g.image} aria-label={g.title || 'Open image'}>
+          <img src={g.image} alt={g.title || ''} loading="lazy" />
+          {g.featured && <span class="star">⭐</span>}
+          {g.title && <span class="cap">{g.title}</span>}
+        </button>
+      ))}
+    </div>
+  ) : <div class="empty">No graphics yet. Add them from the admin panel → Design &amp; Video.</div>}
+
+  <h2 class="group-title">🎬 {design.videosTitle} <small>({videos.length} {videos.length === 1 ? 'video' : 'videos'})</small></h2>
+  <p class="group-text">{design.videosText}</p>
+  {videos.length > 0 ? (
+    <>
+      {videos.some((v) => v.featured) && <div class="kicker">FEATURED VIDEOS</div>}
+      {[...videos].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).map((v) => (
+        <div class="video rv">
+          <div class="frame">
+            {isFile(v.url)
+              ? <video src={v.url} controls preload="metadata"></video>
+              : embedUrl(v.url)
+                ? <iframe src={embedUrl(v.url)} title={v.title} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                : <a href={v.url} target="_blank" rel="noopener" style="display:grid;place-items:center;height:100%;color:#fff">Watch ↗</a>}
+          </div>
+          <div class="bd">
+            <h3>{v.title}</h3>
+            {v.description && <p>{v.description}</p>}
+            <div class="tagrow" style="margin-top:10px">
+              {v.featured && <span class="tag brand">⭐ Featured</span>}
+              {(v.tags || []).map((t) => <span class="tag">{t}</span>)}
+            </div>
+          </div>
+        </div>
+      ))}
+    </>
+  ) : <div class="empty">No videos yet. Add them from the admin panel → Design &amp; Video.</div>}
+
+  <div class="stats four">{stats.map((s) => <div class="stat"><div class="v">{s.v}</div><div class="l">{s.l}</div></div>)}</div>
+
+  <div class="lightbox" id="lightbox"><img alt="" /></div>
+</Layout>
+
+<script>
+  const lb = document.getElementById('lightbox')!;
+  const img = lb.querySelector('img')!;
+  document.querySelectorAll<HTMLElement>('.gitem').forEach((b) =>
+    b.addEventListener('click', () => { img.src = b.dataset.full || ''; lb.classList.add('open'); })
+  );
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
